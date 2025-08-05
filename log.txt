@@ -1,0 +1,31 @@
+Array
+(
+    [id] => 5
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 3
+    [approved] => 1
+)
+Array
+(
+    [id] => 4
+    [approved] => 1
+)
+Array
+(
+    [id] => 7
+    [approved] => 1
+)
+Array
+(
+    [id] => 6
+    [approved] => 1
+)
+Array
+(
+    [id] => 8
+    [approved] => 1
+)

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Workstation Booking App</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="vendors/feather/feather.css">
+  <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" href="vendors/css/vendor.bundle.base.css">
+  <!-- endinject -->
+  <!-- Plugin css for this page -->
+  <link rel="stylesheet" href="vendors/datatables.net-bs4/dataTables.bootstrap4.css">
+  <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" type="text/css" href="js/select.dataTables.min.css">
+  <!--link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" /-->
+    <!-- evo-calendar CSS -->
+  <link rel="stylesheet" href="css/vertical-layout-light/evo-calendar.min.css">
+  <link rel="stylesheet" href="css/vertical-layout-light/evo-calendar.royal-navy.min.css">
+  <!-- End plugin css for this page -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="css/vertical-layout-light/style.css">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="images/favicon.png" />
+</head>
+<body>
+  <div class="container-scroller">
+    <!-- partial:partials/_navbar.html -->
+    <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+      <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
+        <a class="navbar-brand brand-logo mr-5" href="home.html"><img src="images/RTCLogo.png" class="mr-2" alt="logo"/></a>
+        <a class="navbar-brand brand-logo-mini" href="home.html"><img src="images/RTCLogo.png" alt="logo"/></a>
+      </div>
+      <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
+        <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+          <span class="icon-menu"></span>
+        </button>        
+        <ul class="navbar-nav navbar-nav-right">          
+          <li class="nav-item nav-profile dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
+              <img src="images/faces/user.png" alt="profile"/>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">             
+              <a class="dropdown-item" href="logout.php">
+                <i class="ti-power-off text-primary"></i>
+                Logout
+              </a>
+            </div>
+          </li>          
+        </ul>
+        <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+          <span class="icon-menu"></span>
+        </button>
+      </div>
+    </nav>
+    <!-- partial -->
+    <div class="container-fluid page-body-wrapper">      
+      <nav class="sidebar sidebar-offcanvas" id="sidebar">
+        <ul class="nav">
+          <li class="nav-item">
+            <a class="nav-link" href="home.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Dashboard</span>
+            </a>
+          </li>          
+          <li class="nav-item">
+            <a class="nav-link" href="book.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Book Workstation</span>
+            </a>
+          </li>                    
+        </ul>
+      </nav>
+      <!-- partial -->
+      <div class="main-panel">
+        <div class="content-wrapper">
+          <div class="row">
+            <div class="col-md-12 grid-margin">
+              <div class="row">
+                <div class="col-12 col-xl-8 mb-4 mb-xl-0">
+                  <h3 class="font-weight-bold">Welcome, <span id="loggedInUser"></span>.</h3>
+                  <p hidden>Test, <span id="Logged_email"></span></p>
+                  <!--h6 class="font-weight-normal mb-0">All systems are running smoothly! You have <span class="text-primary">3 unread alerts!</span></h6-->
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12 grid-margin transparent">
+              <h4>My Bookings</h4>
+              <!--div class="fc bg-secondary text-danger" id="calendar"></div-->
+              <div id="calendar"></div>
+              
+            </div> 
+          </div>
+          <div class="row">
+            <div class="col-lg-12 grid-margin stretch-card">
+              <div class="card">
+                <div class="card-body">
+                  <h4 class="card-title">Bookings Pending Approval</h4>
+                  <div class="table-responsive">
+                    <table id="bookingsTable" class="table">
+                      <thead>
+                        <tr>
+                          <th>Employee</th>
+                          <th>Email</th>
+                          <th>Workstation</th>
+                          <!--th>Location</th-->
+                          <th>Date</th>
+                          <th>StartTime</th>
+                          <th>EndTime</th>
+                          <th>Status</th>
+                          <th>Actions</th>                          
+                        </tr>
+                      </thead>
+                      <tbody>
+          
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Edit Booking Modal -->
+          <div class="modal fade" id="editBookingModal" tabindex="-1" role="dialog" aria-labelledby="editBookingLabel"
+            aria-hidden="true">
+            <div class="modal-dialog" role="document">
+              <form id="editBookingForm" class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="editBookingLabel">Edit Booking</h5>
+                  <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                  </button>
+                </div>
+          
+                <div class="modal-body">
+                  <!-- Hidden booking ID -->
+                  <input type="hidden" id="edit_booking_id" name="id">
+          
+                  <div class="form-group">
+                    <label for="edit_booking_date">Booking Date</label>
+                    <input type="date" class="form-control" id="edit_booking_date" required>
+                  </div>
+          
+                  <div class="form-group">
+                    <label for="edit_start_time">Start Time</label>
+                    <input type="time" class="form-control" id="edit_start_time" required>
+                  </div>
+          
+                  <div class="form-group">
+                    <label for="edit_end_time">End Time</label>
+                    <input type="time" class="form-control" id="edit_end_time" required>
+                  </div>
+          
+                  <div class="form-group">
+                    <label for="edit_workstation_id">Workstation</label>
+                    <select class="form-control" id="edit_workstation_id" required>
+                      <!-- You can populate this dynamically with JS -->
+                    </select>
+                  </div>
+                </div>
+          
+                <div class="modal-footer">
+                  <button type="submit" class="btn btn-primary">Update Booking</button>
+                  <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>
+          <br>                           
+        <footer class="footer">
+          <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © <span id="spanYear"></span>. All rights reserved.</span>            
+          </div>          
+        </footer> 
+        <!-- partial -->
+      </div>
+      <!-- main-panel ends -->
+    </div>   
+    <!-- page-body-wrapper ends -->
+  </div>
+  <!-- container-scroller -->
+
+  <!-- plugins:js -->
+  <script src="vendors/js/vendor.bundle.base.js"></script>
+  <!-- endinject -->
+  <!-- Plugin js for this page -->
+  <script src="vendors/chart.js/Chart.min.js"></script>
+  <!-- DataTables JS -->
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="js/dataTables.select.min.js"></script>
+
+  <!-- End plugin js for this page -->
+   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+   <!--script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script-->
+   <!--script src="https://uicdn.toast.com/calendar/latest/toastui-calendar.min.js"></script-->
+   <!--script src="https://cdn.jsdelivr.net/npm/evo-calendar@1.1.3/evo-calendar/js/evo-calendar.min.js"></script-->
+  <script src="js/evo-calendar.min.js"></script>
+  <!-- inject:js -->
+  <script src="js/off-canvas.js"></script>
+  <script src="js/hoverable-collapse.js"></script>
+  <script src="js/template.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/todolist.js"></script>
+  <!-- endinject -->
+  <!-- Custom js for this page-->
+  <script src="js/dashboard.js"></script>
+  <script src="js/Chart.roundedBarCharts.js"></script>
+  <script>
+   $('#spanYear').html(new Date().getFullYear());
+  </script>
+  <script>
+    $(document).ready(function() {
+      $('#bookingTable').DataTable();
+    });
+  </script>
+  <script>
+
+    $('#calendar').evoCalendar({
+        theme: "Royal Navy", // or your custom theme
+        calendarEvents: []
+      });
+
+      // Fetch and load user-specific events
+      fetch('my_callendar.php')
+        .then(res => res.json())
+        .then(events => {
+          $('#calendar').evoCalendar('addCalendarEvent', events);
+        })
+        .catch(err => {
+          console.error('Failed to load user bookings:', err);
+        });    
+  </script>
+  <!-- End custom js for this page-->
+   <script>
+    $(document).ready(function (){
+      const table =$('#bookingsTable').DataTable({
+        ajax: 'get_my_bookings.php',
+        columns: [
+          {data: 'fname'},
+          {data: 'email'},
+          {data: 'works_name'},
+          //{data: 'works_location'},
+          {data: 'booking_date'},
+          {data: 'booked_starttime'},
+          {data: 'booked_endtime'},
+          {
+            data: 'approved',
+            render: function(d){
+              if(d == 1) return '<span class="badge bg-success">Approved</span>';
+              if(d == -1) return '<span class="badge bg-danger">Rejected</span>';
+              return '<span class="badge bg-warning">Pending Approval</span>';
+            }
+          },
+          {
+            data: null,
+            render: function (data) {
+              //console.log(data);
+              //if (data.approved == 0) { // only allow edit if not yet approved
+                return `
+                    <button class="btn btn-sm btn-info editBookingBtn"
+                      data-id="${data.id}"
+                      data-date="${data.booking_date}"
+                      data-start="${data.booked_starttime}"
+                      data-end="${data.booked_endtime}"
+                      data-workstation="${data.workstation_id}">
+                      <i class='ti ti-pencil'></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger deleteBookingBtn" data-id="${data.id}">
+                      <i class='ti ti-trash'></i>
+                    </button>
+                  `;
+              //} else {
+                //return '<span class="badge bg-secondary">Locked</span>';
+              //}
+            }
+          }
+
+          
+
+          
+        ]
+      });
+
+      function loadWorkstations(selectedId = null) {
+        $.getJSON('get_active_workstation.php', function (res) {
+          const select = $('#edit_workstation_id');
+          select.empty();
+          //console.log(data);
+
+          if (res.success && Array.isArray(res.data)) {
+            res.data.forEach(w => {
+              const isSelected = w.id == selectedId ? 'selected' : '';
+              select.append(`<option value="${w.id}" ${isSelected}>${w.works_name}</option>`);
+            });
+          } else {
+            select.append('<option disabled>No workstations available</option>');
+          }
+        });
+      }
+
+      $('#bookingsTable').on('click', '.deleteBookingBtn', function () {
+        const id = $(this).data('id');
+
+        Swal.fire({
+          title: 'Are you sure?',
+          text: 'This booking will be permanently deleted.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#d33',
+          cancelButtonColor: '#3085d6',
+          confirmButtonText: 'Yes, delete it',
+          cancelButtonText: 'Cancel'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              url: 'delete_booking.php',
+              method: 'POST',
+              contentType: 'application/json',
+              dataType: 'json',
+              data: JSON.stringify({ id }),
+              success: function (res) {
+                Swal.fire({
+                  icon: res.success ? 'success' : 'error',
+                  title: res.success ? 'Deleted!' : 'Error!',
+                  text: res.message,
+                  timer: 2500,
+                  showConfirmButton: false
+                });
+
+                if (res.success) {
+                  $('#bookingsTable').DataTable().ajax.reload(null, false);
+                }
+              },
+              error: function () {
+                Swal.fire('Error', 'Server error while deleting booking.', 'error');
+              }
+            });
+          }
+        });
+      });
+
+      $('#bookingsTable').on('click', '.editBookingBtn', function () {
+        // Run this when opening the modal or page
+        const btn = $(this);
+        const bookingId = btn.data('id');
+        //console.log(data);
+
+        //console.log("Clicked Edit Button for ID:", bookingId);
+
+        $('#edit_booking_id').val(bookingId);
+        $('#edit_booking_date').val(btn.data('date'));
+        $('#edit_start_time').val(btn.data('start'));
+        $('#edit_end_time').val(btn.data('end'));
+        loadWorkstations(btn.data('workstation'));
+
+        $('#editBookingModal').modal('show');
+      /*
+        const btn = $(this);
+        const selectedWorkstation = btn.data('workstation');
+
+        console.log("Clicked Edit Button ID:", btn.data('id')); 
+
+        $('#edit_booking_id').val(btn.data('id'));
+        $('#edit_booking_date').val(btn.data('date'));
+        $('#edit_start_time').val(btn.data('start'));
+        $('#edit_end_time').val(btn.data('end'));
+
+        // Load dropdown and preselect correct workstation
+        loadWorkstations(selectedWorkstation);
+
+        // Then show modal
+        $('#editBookingModal').modal('show');    */ 
+
+      
+      });
+
+
+      $('#editBookingForm').submit(function (e) {
+        e.preventDefault();
+
+        const formData = {
+          id: $('#edit_booking_id').val(),
+          booking_date: $('#edit_booking_date').val(),
+          start_time: $('#edit_start_time').val(),
+          end_time: $('#edit_end_time').val(),
+          workstation_id: $('#edit_workstation_id').val()
+        };
+
+        $.ajax({
+          url: 'edit_booking.php',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(formData),
+          success: function (res) {
+            Swal.fire({
+              icon: res.success ? 'success' : 'error',
+              title: res.success ? 'Updated!' : 'Error!',
+              text: res.message,
+              timer: 3000,
+              showConfirmButton: false
+            });
+
+            if (res.success) {
+              $('#editBookingModal').modal('hide');
+              $('#bookingsTable').DataTable().ajax.reload(null, false);
+            }
+          }
+        });
+      });
+      
+
+     
+    });
+  </script>
+  <!--script>
+     $('#editBookingForm').submit(function (e) {
+        e.preventDefault();
+
+        const formData = {
+          id: $('#edit_booking_id').val(),
+          booking_date: $('#edit_booking_date').val(),
+          start_time: $('#edit_start_time').val(),
+          end_time: $('#edit_end_time').val(),
+          workstation_id: $('#edit_workstation_id').val()
+        };
+
+        $.ajax({
+          url: 'update_booking.php',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(formData),
+          success: function (res) {
+            Swal.fire({
+              icon: res.success ? 'success' : 'error',
+              title: res.success ? 'Updated!' : 'Error!',
+              text: res.message,
+              timer: 3000,
+              showConfirmButton: false
+            });
+
+            if (res.success) {
+              $('#editBookingModal').modal('hide');
+              $('#bookingTable').DataTable().ajax.reload(null, false);
+            }
+          }
+        });
+      });
+      
+
+  </script-->
+  <script>
+    fetch('check_session.php').then(res => res.json())
+    .then(data => {
+      //console.log(data);
+      if (!data.logged_in){
+        window.location.href = 'index.html'
+      } else{
+        document.getElementById('loggedInUser').textContent = data.fname;
+        document.getElementById('Logged_email').textContent = data.email_id;         
+        console.log(data.email_id);
+        console.log("Welcome, " + data.fname);
+      }
+
+      if (!data.is_admin) {
+      document.getElementById('adminMenu').style.display = 'none';
+    }
+    });    
+  </script>
+</body>
+
+</html>
+

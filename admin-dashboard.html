@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+  
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Workstation Booking App</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="vendors/feather/feather.css">
+  <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" href="vendors/css/vendor.bundle.base.css">
+  <!-- endinject -->
+  <!-- Plugin css for this page -->
+  <link rel="stylesheet" href="vendors/datatables.net-bs4/dataTables.bootstrap4.css">
+  <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" type="text/css" href="js/select.dataTables.min.css">
+  <!-- End plugin css for this page -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="css/vertical-layout-light/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
+  <!-- endinject -->
+  <link rel="shortcut icon" href="images/favicon.png" />
+</head>
+<body>
+  <div class="container-scroller">
+    <!-- partial:partials/_navbar.html -->
+    <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+      <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
+        <a class="navbar-brand brand-logo mr-5" href="admin-dashboard.html"><img src="images/RTCLogo.png" class="mr-2" alt="logo"/></a>
+        <a class="navbar-brand brand-logo-mini" href="admin-dashboard.html"><img src="images/RTCLogo.png" alt="logo"/></a>
+      </div>
+      <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
+        <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+          <span class="icon-menu"></span>
+        </button>        
+        <ul class="navbar-nav navbar-nav-right">          
+          <li class="nav-item nav-profile dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
+              <img src="images/faces/user.png" alt="profile"/>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">              
+              <a class="dropdown-item" href="logout.php">
+                <i class="ti-power-off text-primary"></i>
+                Logout
+              </a>
+            </div>
+          </li>          
+        </ul>
+        <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+          <span class="icon-menu"></span>
+        </button>
+      </div>
+    </nav>
+    <!-- partial -->
+    <div class="container-fluid page-body-wrapper">      
+      <nav class="sidebar sidebar-offcanvas" id="sidebar">
+        <ul class="nav">
+          <li class="nav-item">
+            <a class="nav-link" id="adminMenu" href="admin-dashboard.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" id="adminMenu" href="managebookings.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">View Bookings</span>
+            </a>
+          </li>
+          <!--li class="nav-item">
+            <a class="nav-link" href="book.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Book Workstation</span>
+            </a>
+          </li-->
+          <li class="nav-item">
+            <a class="nav-link" id="adminMenu" href="workstations.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Workstations</span>
+            </a>
+          </li>          
+        </ul>
+      </nav>
+      <!-- partial -->
+      <div class="main-panel">
+        <div class="content-wrapper">
+          <div class="row">
+            <div class="col-md-12 grid-margin">
+              <div class="row">
+                <div class="col-12 col-xl-8 mb-4 mb-xl-0">
+                  <h3 class="font-weight-bold">Welcome, <span id="loggedInUser"></span>.</h3>
+                  <!--h6 class="font-weight-normal mb-0">All systems are running smoothly! You have <span class="text-primary">3 unread alerts!</span></h6-->
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 grid-margin stretch-card">
+              <div class="card tale-bg">
+                <div class="card-people mt-auto">
+                  <h3>Visuals</h3>
+                  <canvas id="workstationPieChart" width="200" height="200"></canvas>
+                  <!--img src="images/dashboard/people.svg" alt="people"-->
+                  <div class="weather-info">
+                    <div class="d-flex">
+                      <div>
+                        
+                      </div>
+                      <!--div class="ml-2">
+                        <h4 class="location font-weight-normal">Bangalore</h4>
+                        <h6 class="font-weight-normal">India</h6>
+                      </div-->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 grid-margin transparent">
+              <div class="row">
+                <div class="col-md-6 mb-4 stretch-card transparent">
+                  <div class="card card-tale">
+                    <div class="card-body">
+                      <h3 class="mb-4">Pending Approvals</h3>
+                      <p class="fs-30 mb-2" id="bookingsPending"></p>
+                      <!--p>10.00% (30 days)</p-->
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-4 stretch-card transparent">
+                  <div class="card card-dark-blue">
+                    <div class="card-body">
+                      <h3 class="mb-4">Total Workstations</h3>
+                      <p class="fs-30 mb-2" id="totalWorkstations"></p>
+                      <!--p>22.00% (30 days)</p-->
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-4 stretch-card transparent">
+                  <div class="card card-tale">
+                    <div class="card-body">
+                      <h3 class="mb-4">Today's Bookings</h3>
+                      <p class="fs-30 mb-2" id="Todayapproved"></p>
+                      <!--p>10.00% (30 days)</p-->
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 mb-4 stretch-card transparent">
+                  <!--div class="card card-dark-blue">
+                    <div class="card-body">
+                      <h3 class="mb-4">Total Workstations</h3>
+                      <p class="fs-30 mb-2" id="totalWorkstations"></p>
+                      <-p>22.00% (30 days)</p>
+                    </div>
+                  </div-->
+                </div>
+              </div>                   
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-12 grid-margin stretch-card">
+              <div class="card">
+                <div class="card-body">
+                  <h4 class="card-title">Bookings</h4>
+                  <div class="table-responsive">
+                    <table id="bookingsTable" class="table">
+                      <thead>
+                        <tr>
+                          <th>Employee</th>
+                          <th>Email</th>
+                          <th>Workstation</th>
+                          <!--th>Location</th-->
+                          <th>Date</th>
+                          <th>Status</th>
+                          <th>Ations</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+          
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        <footer class="footer">
+          <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © <span id="snapYear"></span>. All rights reserved.</span>
+            <!--span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">Hand-crafted & made with <i class="ti-heart text-danger ml-1"></i></span-->
+          </div>
+          <!--div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Distributed by <a href="https://www.themewagon.com/" target="_blank">Themewagon</a></span> 
+          </div-->
+        </footer> 
+        <!-- partial -->
+      </div>
+      <!-- main-panel ends -->
+    </div>   
+    <!-- page-body-wrapper ends -->
+  </div>
+  <!-- container-scroller -->
+
+  <!-- plugins:js -->
+  <script src="vendors/js/vendor.bundle.base.js"></script>
+  <!-- endinject -->
+  <!-- Plugin js for this page -->
+  <script src="vendors/chart.js/Chart.min.js"></script>
+  <!-- DataTables JS -->
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="js/dataTables.select.min.js"></script>
+
+  <!-- End plugin js for this page -->
+  <!-- inject:js -->
+  <script src="js/off-canvas.js"></script>
+  <script src="js/hoverable-collapse.js"></script>
+  <script src="js/template.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/todolist.js"></script>
+  <!-- endinject -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  <!-- Custom js for this page-->
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/Chart.roundedBarCharts.js"></script>
+  <!-- Add this in your <head> or before </body> -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+   $('#spanYear').html(new Date().getFullYear());
+  </script>
+
+  <script>
+    $(document).ready(function() {
+      $('#bookingTable').DataTable();
+    });
+  </script>
+
+  <script>
+    $(document).ready(function (){
+      const table =$('#bookingsTable').DataTable({
+        ajax: 'bookings.php',
+        columns: [
+          {data: 'fullname'},
+          {data: 'email'},
+          {data: 'works_name'},
+          //{data: 'works_location'},
+          {data: 'booking_date'},
+          {
+            data: 'approved',
+            render: function(d){
+              if(d == 1) return '<span class="badge bg-success">Approved</span>';
+              if(d == -1) return '<span class="badge bg-danger">Rejected</span>';
+              return '<span class="badge bg-warning">Pending Approval</span>';
+            }
+          },
+          {
+            data: null,
+            render: function (data){
+              //console.log(data);
+              const disabled = data.approved != 0 ? 'disabled' : '';
+              return `
+              <button class="btn btn-sm btn-success approveBtn" data-id="${data.id}" ${disabled}>Approve</button>
+              <button class="btn btn-sm btn-success rejectBtn" data-id="${data.id}" ${disabled}>Reject</button>`;
+            }
+          }
+        ]
+      });
+
+      $('#bookingsTable').on('click', '.approveBtn, .rejectBtn', function () {
+        const id = $(this).data('id');
+        const isApprove = $(this).hasClass('approveBtn');
+        toastr.options = {
+            "closeButton": false,
+            "debug": false,
+            "progressBar": true,
+            "positionClass": "toast-top-right",
+            "timeOut": "3000",         // 3 seconds
+            "extendedTimeOut": "1000"
+          };
+
+        if (isApprove) {
+          // Approve without needing a reason
+           $.ajax({
+            url: 'update_booking_status.php',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ id, approved: 1 }),
+            success: function (res) {
+              toastr.success(res.message);
+              table.ajax.reload(null, false);
+            }
+          });
+        } else {
+          // Reject: Ask for a reason
+          //const reason = prompt("Please enter the reason for rejection:");
+
+          Swal.fire({
+            title: 'Reject Booking',
+            text: 'Please enter a reason for rejection:',
+            input: 'text',
+            inputPlaceholder: 'Enter reason...',
+            inputAttributes: {
+              'aria-label': 'Type your reason here'
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Submit',
+            cancelButtonText: 'Cancel',
+            preConfirm: (reason) => {
+              if (!reason) {
+                Swal.showValidationMessage('You must provide a reason!');
+              }
+              return reason;
+            }
+          }).then((result) => {
+            if (result.isConfirmed) {
+              const reason = result.value;
+
+              // Now you can send the reason via AJAX
+              console.log('Reason:', reason);
+
+              // Example AJAX call
+              $.ajax({
+                url: 'update_booking_status.php',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                  id,
+                  approved: -1,
+                  reason: reason
+                }),
+                success: function (res) {
+                  toastr.success(res.message);
+                  table.ajax.reload(null, false);
+                }
+              });
+            }
+          });
+
+
+
+        }
+      });
+
+    });
+        </script>
+
+   
+
+  <script>
+
+    /*fetch('session_status.php')
+        .then(res => res.json())
+        .then(data => {
+          if (data.logged_in && data.is_admin) {
+            document.getElementById('adminMenu').style.display = 'block';
+          }
+        });*/
+
+    fetch('check_session.php').then(res => res.json())
+    .then(data => {
+      if (!data.logged_in){
+        window.location.href = 'index.html'
+      } else{
+        document.getElementById('loggedInUser').textContent = data.fname;
+        console.log("Welcome, " + data.fname);
+      }
+
+      if (!data.is_admin) {
+      document.getElementById('adminMenu').style.display = 'none';
+    }
+    });    
+  </script>
+  <script>
+    $(document).ready(function () {
+    $.getJSON('total_bookings.php', function(res){
+      if(res.success) { 
+        //console.log(res.pending_bookings);
+        $('#bookingsPending').text(res.pending_bookings);
+      } else {
+        console.error('Failed to fetch total bookings');
+      }
+    });
+
+    
+  });
+  </script>
+  <script>
+    $(document).ready(function () {
+      $.getJSON('total_workstations.php', function(res){
+      if(res.success) { 
+        //console.log(res.total_workstations);
+        $('#totalWorkstations').text(res.total_workstations);
+      } else {
+        console.error('Failed to fetch total workstations');
+      }
+    });
+    })
+  </script>
+  <script>
+    $(document).ready(function () {
+      $.getJSON('today_bookings.php', function(res){
+      if(res.success) { 
+        //console.log(res.today_bookings);
+        $('#Todayapproved').text(res.today_bookings);
+      } else {
+        console.error('Failed to fetch total workstations');
+      }
+    });
+    })
+  </script>
+
+  <script>
+    $(document).ready(function () {
+      $.getJSON('most_booked_workstations.php', function (res) {
+        if (res.success) {
+          const labels = res.data.map(item => item.works_name);
+          const counts = res.data.map(item => item.total_bookings);
+
+          const ctx = document.getElementById('workstationPieChart').getContext('2d');
+          new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Most Booked Workstations',
+                data: counts,
+                backgroundColor: [
+                  '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                  '#9966FF', '#FF9F40', '#C9CBCF'
+                ],
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: {
+                  position: 'bottom'
+                }
+              }
+            }
+          });
+        } else {
+          console.error("Failed to fetch data");
+        }
+      });
+    });
+  </script>
+
+  <!-- End custom js for this page-->
+</body>
+
+</html>
+

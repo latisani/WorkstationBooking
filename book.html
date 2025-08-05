@@ -1,0 +1,450 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- Required meta tags -->
+   
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Workstation Booking App</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="vendors/feather/feather.css">
+  <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" href="vendors/css/vendor.bundle.base.css">
+  <!-- endinject -->
+  <!-- Plugin css for this page -->
+  <link rel="stylesheet" href="vendors/datatables.net-bs4/dataTables.bootstrap4.css">
+  <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" type="text/css" href="js/select.dataTables.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+  <!-- End plugin css for this page -->
+  <!-- evo-calendar CSS -->
+  <link rel="stylesheet" href="css/vertical-layout-light/evo-calendar.min.css">
+  <link rel="stylesheet" href="css/vertical-layout-light/evo-calendar.royal-navy.min.css">
+  <!-- inject:css -->
+  <link rel="stylesheet" href="css/vertical-layout-light/style.css">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
+
+  <!-- endinject -->
+  <link rel="shortcut icon" href="images/favicon.png" />
+
+  <style>
+    .theme-dark-grey {
+      --calendar-bg-color: #2e2e2e;
+      --calendar-border-color: #444;
+      --header-bg-color: #3a3a3a;
+      --header-text-color: #f0f0f0;
+
+      --event-bg-color: #555;
+      --event-border-color: #777;
+      --event-text-color: #fff;
+
+      --today-highlight-color: #757575;
+      --today-text-color: #ffffff;
+
+      --active-date-bg-color: #616161;
+      --active-date-text-color: #fff;
+
+      --sidebar-bg-color: #333;
+      --sidebar-text-color: #e0e0e0;
+      --sidebar-date-hover-color: #616161;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container-scroller">
+    <!-- partial:partials/_navbar.html -->
+    <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+      <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
+        <a class="navbar-brand brand-logo mr-5" href="home.html"><img src="images/RTCLogo.png" class="mr-2" alt="logo"/></a>
+        <a class="navbar-brand brand-logo-mini" href="home.html"><img src="images/RTCLogo.png" alt="logo"/></a>
+      </div>
+      <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
+        <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+          <span class="icon-menu"></span>
+        </button>        
+        <ul class="navbar-nav navbar-nav-right">          
+          <li class="nav-item nav-profile dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown" id="profileDropdown">
+              <img src="images/faces/user.png" alt="profile"/>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">              
+              <a class="dropdown-item" href="logout.php">
+                <i class="ti-power-off text-primary"></i>
+                Logout
+              </a>
+            </div>
+          </li>          
+        </ul>
+        <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+          <span class="icon-menu"></span>
+        </button>
+      </div>
+    </nav>
+    <!-- partial -->
+    <div class="container-fluid page-body-wrapper">      
+      <nav class="sidebar sidebar-offcanvas" id="sidebar">
+        <ul class="nav">
+          <li class="nav-item">
+            <a class="nav-link" href="home.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Dashboard</span>
+            </a>
+          </li>          
+          <li class="nav-item">
+            <a class="nav-link" href="book.html">
+              <i class="icon-grid menu-icon"></i>
+              <span class="menu-title">Book Workstation</span>
+            </a>
+          </li>                   
+        </ul>
+      </nav>
+      <!-- partial -->
+      <div class="main-panel">
+        <div class="content-wrapper">
+          <div class="row">
+            <div class="col-md-12 grid-margin">
+              <div class="row">
+                <div class="col-12 col-xl-8 mb-4 mb-xl-0">
+                  <h3 class="font-weight-bold">Welcome, <span id="loggedInUser"></span>.</h3>
+                  <h5>Book a workstation below.</h5>
+                </div>                
+              </div>
+            </div>
+          </div>
+          <div class="row">            
+            <div class="col-md-12 grid-margin transparent">
+              <h6 class="font-weight-normal mb-2">The Calendar Below shows all booked Workstations! To see which workstations are booked, select the date with dot, you will see the full details</h6>
+              <div id="calendar"></div>              
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-lg-12 grid-margin stretch-card">
+              <div class="card">
+                <div class="card-body">
+                  <h4 class="card-title">Book a workstation</h4>
+                  <div class="table-responsive">
+                    <table id="bookingTable" class="table">
+                      <thead>
+                        <tr>
+                          <th>Workstation Name</th>
+                          <!--th>Location</th-->
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+          
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!--Pending Aprroval-->
+          <div class="row">
+            <div class="col-lg-12 grid-margin stretch-card">
+              <div class="card">
+                <div class="card-body">
+                  <h4 class="card-title">Bookings Pending Approval</h4>
+                  <div class="table-responsive">
+                    <table id="bookingsTableStatus" class="table">
+                      <thead>
+                        <tr>
+                          <!--th>Employee</th>
+                          <th>Email</th-->
+                          <th>Workstation</th>
+                          <!--th>Location</th-->
+                          <th>Date</th>
+                          <th>Time Frame</th>
+                          <th>Status</th>                          
+                        </tr>
+                      </thead>
+                      <tbody>
+          
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Booking Modal -->
+          <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <form id="bookingForm">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title">Book Workstation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal">X</button>
+                  </div>
+                  <div class="modal-body">
+                    <input type="hidden" name="workstation_id" id="workstation_id">
+                    <div class="mb-3">
+                      <label for="booking_date" class="form-label">Date</label>
+                      <input type="text" class="form-control" name="booking_dates" id="booking_dates" placeholder="Pick multiple date" required>
+                    </div>
+                    <div class="mb-3">
+                      <label>Start Time:</label>
+                      <input type="time" id="start_time" name="start_time" required />
+                    </div>
+                    <div class="mb-3">
+                      <label>End Time:</label>
+                      <input type="time" id="end_time" name="end_time" required />
+                    </div>
+
+                    
+                    <!--div class="mb-3">
+                      <label for="booking_time" class="form-label">Time</label>
+                      <input type="time" class="form-control" name="booking_time" id="booking_time" required>
+                    </div-->
+                  </div>
+                  <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Book</button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>          
+        <footer class="footer">
+          <div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Copyright © <span id="spanYear"></span>. All rights reserved.</span>
+            <!--span class="float-none float-sm-right d-block mt-1 mt-sm-0 text-center">Hand-crafted & made with <i class="ti-heart text-danger ml-1"></i></span-->
+          </div>
+          <!--div class="d-sm-flex justify-content-center justify-content-sm-between">
+            <span class="text-muted text-center text-sm-left d-block d-sm-inline-block">Distributed by <a href="https://www.themewagon.com/" target="_blank">Themewagon</a></span> 
+          </div-->
+        </footer> 
+        <!-- partial -->
+      </div>
+      <!-- main-panel ends -->
+    </div>   
+    <!-- page-body-wrapper ends -->
+  </div>
+  <!-- container-scroller -->
+   
+
+  <!-- plugins:js -->
+  <script src="vendors/js/vendor.bundle.base.js"></script>
+  <!-- endinject -->
+  <!-- Plugin js for this page -->
+  <script src="vendors/chart.js/Chart.min.js"></script>
+  <!-- DataTables JS -->
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script src="js/dataTables.select.min.js"></script>
+
+  <!-- End plugin js for this page -->
+   <!--script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script-->
+  <script src="js/evo-calendar.min.js"></script>
+  <!-- inject:js -->
+  <script src="js/off-canvas.js"></script>
+  <script src="js/hoverable-collapse.js"></script>
+  <script src="js/template.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/todolist.js"></script>
+  <!-- endinject -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+  <!-- Custom js for this page-->
+  <script src="js/dashboard.js"></script>
+  <script src="js/Chart.roundedBarCharts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    $('#spanYear').html(new Date().getFullYear());
+  </script>
+  <script>
+    flatpickr("#booking_dates", {
+      mode: "multiple",
+      dateformat: "Y-m-d"
+    });
+
+  </script>
+ 
+
+  <script>
+     $(document).ready(function () {
+      $('#calendar').evoCalendar({
+        theme: 'Royal Navy',
+        calendarEvents: [] // Start empty
+      });
+
+      // Fetch bookings
+      $.getJSON('get_booked_workstations.php', function (res) {
+        if (!res.success) {
+          alert('Failed to load bookings');
+          return;
+        }
+
+        const events = res.data.map((b, index) => {
+          const isOccupied = b.approved == 1 ? 'Available' : 'Booked';
+          return {
+            id: 'event-' + index,
+            name: `${b.works_name} - ${isOccupied}`,
+            date: b.booking_date,
+            description: `Booked from ${b.start_time} to ${b.end_time}`,
+            type: 'event',
+            color: '#ff9f43'
+          };
+        });
+
+        // Add events to calendar
+        events.forEach(event => {
+          $('#calendar').evoCalendar('addCalendarEvent', event);
+        });
+      });
+    });
+  </script>
+
+  <script>
+    $(document).ready(function () {
+      if (!$.fn.DataTable.isDataTable('#bookingTable')) {
+        const table = $('#bookingTable').DataTable({
+          ajax: 'get_workstations.php',
+          columns: [
+            { data: 'works_name' },
+            //{ data: 'works_location' },
+            {
+              data: 'is_active',
+              render: (data) => data == 1 ? '<span class="badge bg-success">Available</span>' : '<span class="badge bg-danger">Not Available</span>'
+            },
+            {
+              data: null,
+              render: function (data) {
+                //console.log(data);
+                return `<button class="btn btn-sm btn-primary bookBtn" data-id="${data.id}" ${data.is_active != 1 ? 'disabled' : ''}>Book</button>`;
+              }
+            }
+          ]
+        });
+
+        // Bind event handlers only once
+        $('#bookingTable').on('click', '.bookBtn', function () {
+          $('#workstation_id').val($(this).data('id'));
+          $('#bookingModal').modal('show');
+        });
+
+        /*$('#bookingForm').on('submit', function (e) {
+          e.preventDefault();
+          
+          $.post('book_workstation.php', $(this).serialize(), function (res) {
+            alert(res.message);
+            $('#bookingModal').modal('hide');
+            table.ajax.reload(null, false);
+          }, 'json');
+        });*/
+      $('#bookingForm').on('submit', function (e) {
+          e.preventDefault();
+
+          const formData = {
+          workstation_id: $('#workstation_id').val(),
+          booking_dates: $('#booking_dates').val().split(','), // assumes input is comma-separated
+          start_time: $('#start_time').val(),
+          end_time: $('#end_time').val()
+        };
+         toastr.options = {
+              "closeButton": false,
+              "debug": false,
+              "progressBar": true,
+              "positionClass": "toast-top-right",
+              "timeOut": "3000",         // 3 seconds
+              "extendedTimeOut": "1000"
+            };
+
+
+        //const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+        const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        const allValidDates = formData.booking_dates.every(date => dateRegex.test(date.trim()));
+
+        if (!formData.booking_dates.length || !allValidDates) {
+          toastr.error("Please enter dates in YYYY-MM-DD format, separated by commas.");
+          return;
+        }
+
+        $.ajax({
+          url: 'booking_workstation.php',
+          method: 'POST',
+          contentType: 'application/json',
+          data: JSON.stringify(formData),
+          success: function (res) {
+            //console.log(res);          
+            toastr.success(res.message);
+            //alert(res.message);
+            if (res.status) {
+              // Optional delay before redirect
+              setTimeout(() => {
+                window.location.href = 'home.html'; // Update with your actual home page
+              }, 1500);
+            }else{
+              toastr.error(res.message);
+            }
+          },
+          error: function () {
+            toastr.error("Something went wrong while booking.");
+          }
+        });
+      });
+
+
+      }
+    });
+
+  </script>
+  <script>
+    $(document).ready(function (){
+      const table =$('#bookingsTableStatus').DataTable({
+        ajax: 'fetch_workstations.php',
+        columns: [
+          //{data: 'fname'},
+          //{data: 'email'},
+          {data: 'works_name'},
+          //{data: 'works_location'},
+          {data: 'booking_date'},
+          {data: 'booked_timeframe'},
+          {
+            data: 'approved',
+            render: function(d){
+              if(d == 1) return '<span class="badge bg-success">Booked</span>';
+              if(d == -1) return '<span class="badge bg-danger">Rejected</span>';
+              return '<span class="badge bg-warning">Pending Approval</span>';
+            }
+          }
+          
+        ]
+      });    
+
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      $('#bookingTable').DataTable();
+    });
+  </script>
+  <script>
+    fetch('check_session.php').then(res => res.json())
+    .then(data => {
+      if (!data.logged_in){
+        window.location.href = 'index.html'
+      } else{
+        document.getElementById('loggedInUser').textContent = data.fname;
+        console.log("Welcome, " + data.user);
+      }
+
+      if (!data.is_admin) {
+      document.getElementById('adminMenu').style.display = 'none';
+    }
+    });    
+  </script> 
+  </script> 
+
+  <!-- End custom js for this page-->
+</body>
+
+</html>
+
