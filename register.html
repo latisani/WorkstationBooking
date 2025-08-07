@@ -34,7 +34,7 @@
         </div>
         <div class="input-box">
           <input type="password" id="password" name="password" placeholder="Password" required>
-          <i class='bx  bx-lock-keyhole'></i>
+          <i class='bx  bx-lock-keyhole' id="toggleIcon" onclick="togglePassword()"></i>
         </div>
         <button type="submit" class="btn">Register</button>
         <div class="reg-link">
@@ -87,6 +87,24 @@
         });
       });
     </script>
+
+    <script>
+    function togglePassword() {
+      const input = document.getElementById("password");
+      //const inputcon = document.getElementById("confirmpassword");
+      const icon = document.getElementById("toggleIcon");
+
+      if (input.type=== "password" ) {
+        input.type = "text";
+        //inputcon.type = "text";
+        icon.classList.replace("bx-show", "bx-hide");
+      } else {
+        input.type = "password";
+        //inputcon.type = "password"
+        icon.classList.replace("bx-hide", "bx-show");
+      }
+    }
+  </script>
 
 
   </body>

@@ -94,13 +94,13 @@ foreach ($dates as $booking_date) {
                 $mail->SMTPSecure = 'STARTTLS';
                 $mail->Port = 587;
 
-                $mail->setFrom('emailaddress', 'Workstation Booking System');
+                $mail->setFrom('email', 'Workstation Booking System');
                 $mail->addAddress($admin_email);
 
                 $mail->isHTML(true);
                 $mail->Subject = "New Booking Request";
 
-                $approvalLink = "http://localhost/WorkstationBooking/managebookings.html";
+                $approvalLink = "http://localhost/WorkstationBookingApp1/managebookings.html";
 
                 $mail->Body = "
                     Hi Admin,<br><br>

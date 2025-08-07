@@ -29,3 +29,112 @@ Array
     [id] => 8
     [approved] => 1
 )
+Array
+(
+    [id] => 9
+    [approved] => -1
+    [reason] => Test 123
+)
+Array
+(
+    [id] => 11
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 12
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 13
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 15
+    [approved] => 1
+)
+Array
+(
+    [id] => 14
+    [approved] => 1
+)
+Array
+(
+    [id] => 20
+    [approved] => 1
+)
+Array
+(
+    [id] => 16
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 17
+    [approved] => 1
+)
+Array
+(
+    [id] => 19
+    [approved] => 1
+)
+Array
+(
+    [id] => 18
+    [approved] => 1
+)
+Array
+(
+    [id] => 24
+    [approved] => 1
+)
+Array
+(
+    [id] => 23
+    [approved] => 1
+)
+Array
+(
+    [id] => 22
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 21
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 25
+    [approved] => 1
+)
+Array
+(
+    [id] => 27
+    [approved] => -1
+    [reason] => Testing
+)
+Array
+(
+    [id] => 26
+    [approved] => 1
+)
+Array
+(
+    [id] => 29
+    [approved] => 1
+)
+Array
+(
+    [id] => 28
+    [approved] => -1
+    [reason] => Testing
+)

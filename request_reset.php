@@ -56,19 +56,19 @@ if (!$stmt->execute()) {
 }
 
 // 5. Send email
-$reset_link = "http://localhost/workstationbooking/new_password.html?token=$token";
+$reset_link = "http://localhost/workstationbookingapp1/new_password.html?token=$token";
 
 $mail = new PHPMailer(true);
 try {
     $mail->isSMTP();
     $mail->Host       = 'smtp';
     $mail->SMTPAuth   = true;
-    $mail->Username   = '[emailaddress]'; 
-    $mail->Password   = '[passord]';   
+    $mail->Username   = 'email'; 
+    $mail->Password   = 'password';   
     $mail->SMTPSecure = 'STARTTLS';
     $mail->Port       = 587;
 
-    $mail->setFrom('emailaddress', 'Workstation Booking System');
+    $mail->setFrom('email', 'Workstation Booking System');
     $mail->addAddress($email, $full_name);
 
     $mail->isHTML(true);

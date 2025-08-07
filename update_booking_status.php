@@ -38,7 +38,7 @@ if ($approved == -1 && empty($data['reason'])) {
 
 // Get booking + user email
 $stmt = $conn->prepare("
-    SELECT b.id, u.email, u.fname, w.works_name, b.booking_date, b.start_time, b.end_time
+    SELECT b.id, u.email, u.fname, w.works_name, b.booking_date, date_format(b.start_time,'%H:%i') as start_time, date_format(b.end_time,'%H:%i') as end_time
     FROM bookings b 
     JOIN users u ON b.user_id = u.id 
     JOIN workstations w ON b.workstation_id = w.id 
@@ -74,12 +74,12 @@ try {
     $mail->isSMTP();
     $mail->Host       = 'smtp'; // Replace with your SMTP server
     $mail->SMTPAuth   = true;
-    $mail->Username   = 'emailaddress';       // Your email
+    $mail->Username   = 'email';       // Your email
     $mail->Password   = 'password';          // App password (not your Gmail password)
     $mail->SMTPSecure = 'STARTTLS'; // or 'ssl'
     $mail->Port       = 587;    // 465 for SSL
 
-    $mail->setFrom('emailaddress', 'Workstation Booking System');
+    $mail->setFrom('email', 'Workstation Booking System');
     $mail->addAddress($booking['email'], $booking['fname']);
 
     $mail->isHTML(true);
@@ -89,7 +89,7 @@ try {
         $mail->Body = "Hi {$booking['fname']},<br>Your booking for workstation <strong>{$booking['works_name']}</strong> on <strong>{$booking['booking_date']} from {$booking['start_time']} to {$booking['end_time']}</strong> has been approved.
         <br><br>Kind Regrads,<br><br>Workstation Booking System<br><br>";
     } else {
-        $mail->Body = "Hi {$booking['fname']},<br>We regret to inform you that your booking for workstation <strong>{$booking['works_name']}</strong> on <strong>{$booking['booking_date']}</strong> has been rejected.<br><br><strong>Reason:</strong> {$reason}.
+        $mail->Body = "Hi {$booking['fname']},<br>We regret to inform you that your booking for workstation <strong>{$booking['works_name']}</strong> on <strong>{$booking['booking_date']}</strong> has been rejected.<br><br><strong>Reason:</strong> {$data['reason']}.
         <br><br>Kind Regrads,<br><br>Workstation Booking System<br><br>";
     }
 

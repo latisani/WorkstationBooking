@@ -52,16 +52,16 @@ if ($stmt->execute()) {
 
     try {
         $mail->isSMTP();
-        $mail->Host       = 'smtp'; // or smtp.gmail.com
+        $mail->Host       = 'smtp.mail.yahoo.com'; // or smtp.gmail.com
         $mail->SMTPAuth   = true;
-        $mail->Username   = 'emailaddress';     // your email
-        $mail->Password   = 'password';      // app password
+        $mail->Username   = 'latisani@yahoo.com';     // your email
+        $mail->Password   = 'msarsoxkriejeqky';      // app password
         $mail->SMTPSecure = 'ssl';                    // or 'tls'
         $mail->Port       = 465;
 
-        $mail->setFrom('emailaddress', 'Workstation Booking App');
+        $mail->setFrom('latisani@yahoo.com', 'Workstation Booking App');
         $mail->addAddress($email, $fname);
-        $approvalLink = "http://localhost/WorkstationBooking/index.html";
+        $approvalLink = "http://localhost/WorkstationBookingApp1/index.html";
 
         $mail->isHTML(true);
         $mail->Subject = 'Welcome to Workstation Booking App';

@@ -14,7 +14,7 @@ $query = $conn->prepare("
     SELECT w.works_name, b.booking_date, b.start_time, b.end_time 
     FROM bookings b
     JOIN workstations w ON b.workstation_id = w.id
-    WHERE b.user_id = ? and b.approved IN (1)
+    WHERE b.user_id = ? and b.approved IN (1) and b.deleted = 0
 ");
 $query->bind_param("i", $user_id);
 $query->execute();

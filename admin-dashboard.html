@@ -174,6 +174,7 @@
                           <th>Workstation</th>
                           <!--th>Location</th-->
                           <th>Date</th>
+                          <th>Time Frame</th>
                           <th>Status</th>
                           <th>Ations</th>
                         </tr>
@@ -241,51 +242,52 @@
   </script>
 
   <script>
-    $(document).ready(function (){
-      const table =$('#bookingsTable').DataTable({
+    $(document).ready(function () {
+      const table = $('#bookingsTable').DataTable({
         ajax: 'bookings.php',
         columns: [
-          {data: 'fullname'},
-          {data: 'email'},
-          {data: 'works_name'},
+          { data: 'fullname' },
+          { data: 'email' },
+          { data: 'works_name' },
           //{data: 'works_location'},
-          {data: 'booking_date'},
+          { data: 'booking_date' },
+          { data: 'booked_timeframe' },
           {
             data: 'approved',
-            render: function(d){
-              if(d == 1) return '<span class="badge bg-success">Approved</span>';
-              if(d == -1) return '<span class="badge bg-danger">Rejected</span>';
+            render: function (d) {
+              if (d == 1) return '<span class="badge bg-success">Approved</span>';
+              if (d == -1) return '<span class="badge bg-danger">Rejected</span>';
               return '<span class="badge bg-warning">Pending Approval</span>';
             }
           },
           {
             data: null,
-            render: function (data){
+            render: function (data) {
               //console.log(data);
               const disabled = data.approved != 0 ? 'disabled' : '';
               return `
-              <button class="btn btn-sm btn-success approveBtn" data-id="${data.id}" ${disabled}>Approve</button>
-              <button class="btn btn-sm btn-success rejectBtn" data-id="${data.id}" ${disabled}>Reject</button>`;
+                <button class="btn btn-sm btn-success approveBtn" data-id="${data.id}" ${disabled}><span class="btn-text" >Approve</span></button>
+                <button class="btn btn-sm btn-success rejectBtn" data-id="${data.id}" ${disabled}><span class="btn-text" >Reject</span></button>`;
             }
           }
         ]
       });
 
-      $('#bookingsTable').on('click', '.approveBtn, .rejectBtn', function () {
+      /*$('#bookingsTable').on('click', '.approveBtn, .rejectBtn', function () {
         const id = $(this).data('id');
         const isApprove = $(this).hasClass('approveBtn');
         toastr.options = {
-            "closeButton": false,
-            "debug": false,
-            "progressBar": true,
-            "positionClass": "toast-top-right",
-            "timeOut": "3000",         // 3 seconds
-            "extendedTimeOut": "1000"
-          };
+          "closeButton": false,
+          "debug": false,
+          "progressBar": true,
+          "positionClass": "toast-top-right",
+          "timeOut": "3000",         // 3 seconds
+          "extendedTimeOut": "1000"
+        };
 
         if (isApprove) {
           // Approve without needing a reason
-           $.ajax({
+          $.ajax({
             url: 'update_booking_status.php',
             method: 'POST',
             contentType: 'application/json',
@@ -344,10 +346,213 @@
 
 
         }
+      });*/
+
+      $('#bookingsTable').on('click', '.approveBtn, .rejectBtn', function () {
+        const $clickedBtn = $(this);
+        const id = $clickedBtn.data('id');
+        const isApprove = $clickedBtn.hasClass('approveBtn');
+
+        // Disable the clicked button
+        $clickedBtn.prop('disabled', true);
+        $clickedBtn.find('.btn-text').hide();
+        $clickedBtn.append('<span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>');
+
+        // Disable the sibling button (Reject or Approve)
+        const $row = $clickedBtn.closest('tr');
+        const $siblingBtn = isApprove ? $row.find('.rejectBtn') : $row.find('.approveBtn');
+        $siblingBtn.prop('disabled', true);
+
+        toastr.options = {
+          "closeButton": false,
+          "debug": false,
+          "progressBar": true,
+          "positionClass": "toast-top-right",
+          "timeOut": "3000",
+          "extendedTimeOut": "1000"
+        };
+
+        if (isApprove) {
+          // Confirm approval
+          Swal.fire({
+            title: `Approve Request?`,
+            text: "This workstation will be marked inactive.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, approve it',
+            cancelButtonText: 'Cancel'
+          }).then((result) => {
+            if (result.isConfirmed) {
+              $.ajax({
+                url: 'update_booking_status.php',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ id, approved: 1 }),
+                success: function (res) {
+                  toastr.success(res.message);
+                  table.ajax.reload(null, false);
+                }
+              });
+            } else {
+              resetButtons($clickedBtn, $siblingBtn); // Re-enable on cancel
+            }
+          });
+        } else {
+          // Reject logic
+          Swal.fire({
+            title: 'Reject Booking',
+            text: 'Please enter a reason for rejection:',
+            input: 'text',
+            inputPlaceholder: 'Enter reason...',
+            inputAttributes: {
+              'aria-label': 'Type your reason here'
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Submit',
+            cancelButtonText: 'Cancel',
+            preConfirm: (reason) => {
+              if (!reason) {
+                Swal.showValidationMessage('You must provide a reason!');
+              }
+              return reason;
+            }
+          }).then((result) => {
+            if (result.isConfirmed) {
+              const reason = result.value;
+
+              $.ajax({
+                url: 'update_booking_status.php',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ id, approved: -1, reason }),
+                success: function (res) {
+                  toastr.success(res.message);
+                  table.ajax.reload(null, false);
+                }
+              });
+            } else {
+              resetButtons($clickedBtn, $siblingBtn); // Re-enable on cancel
+            }
+          });
+        }
+
+        // Reset buttons in case of cancellation
+        function resetButtons($btn1, $btn2) {
+          $btn1.prop('disabled', false).find('.spinner-border').remove();
+          $btn1.find('.btn-text').show();
+          $btn2.prop('disabled', false);
+        }
       });
 
+
+
+      /*$('#bookingsTable').on('click', '.approveBtn', function () {
+        const btn = $(this);
+        const id = $(this).data('id');
+
+        Swal.fire({
+          title: `Approve this booking?`,
+          text: "This booking will be marked as approved.",
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#28a745',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Yes, approve it',
+          cancelButtonText: 'Cancel'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            btn.prop('disabled', true);
+            const originalText = btn.find('.btn-text').text();
+            btn.find('.btn-text').hide();
+            btn.append('<span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>');
+
+            $.ajax({
+              url: 'update_booking_status.php',
+              method: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({ id, approved: 1 }),
+              success: function (res) {
+                Swal.fire({
+                  icon: res.success ? 'success' : 'error',
+                  title: res.success ? 'Approved!' : 'Error!',
+                  text: res.message
+                });
+                table.ajax.reload(null, false);
+              },
+              complete: function(){
+                btn.prop('disabled', false);
+                btn.find('.spinner-border').remove();
+                btn.find('.btn-text').show();
+              },
+              error: function(){
+                Swal.fire('Error!', 'Server error occurred.', 'error');
+              }
+            });
+          }
+        });
+      });*/
+
+      /*$('#bookingsTable').on('click', '.rejectBtn', function () {
+        const btn = $(this);
+        const id = $(this).data('id');
+
+        Swal.fire({
+          title: 'Reject Booking',
+          text: 'Please enter a reason for rejection:',
+          input: 'text',
+          inputPlaceholder: 'Enter reason...',
+          inputAttributes: {
+            'aria-label': 'Type your reason here'
+          },
+          showCancelButton: true,
+          confirmButtonText: 'Submit',
+          cancelButtonText: 'Cancel',
+          preConfirm: (reason) => {
+            if (!reason) {
+              Swal.showValidationMessage('You must provide a reason!');
+            }
+            return reason;
+          }
+        }).then((result) => {
+          if (result.isConfirmed) {
+            const reason = result.value;
+
+            btn.prop('disabled', true);
+            const originalText = btn.find('.btn-text').text();
+            btn.find('.btn-text').hide();
+            btn.append('<span class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true"></span>');          
+
+            
+            $.ajax({
+              url: 'update_booking_status.php',
+              method: 'POST',
+              contentType: 'application/json',
+              data: JSON.stringify({
+                id,
+                approved: -1,
+                reason: reason
+              }),
+              success: function (res) {
+                toastr.success(res.message);
+                table.ajax.reload(null, false);
+              },
+              complete: function(){
+                btn.prop('disabled', false);
+                btn.find('.spinner-border').remove();
+                btn.find('.btn-text').show();
+              },
+              error: function(){
+                toastr.error('Server Error Occurred');
+              }
+            });
+          }
+        });
+      });*/
+
     });
-        </script>
+  </script>
 
    
 

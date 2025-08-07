@@ -206,7 +206,7 @@
                     </div-->
                   </div>
                   <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">Book</button>
+                    <button type="submit" id="bookBtn" class="btn btn-primary">Book</button>
                   </div>
                 </div>
               </form>
@@ -338,7 +338,7 @@
             table.ajax.reload(null, false);
           }, 'json');
         });*/
-      $('#bookingForm').on('submit', function (e) {
+      /*$('#bookingForm').on('submit', function (e) {
           e.preventDefault();
 
           const formData = {
@@ -389,7 +389,69 @@
             toastr.error("Something went wrong while booking.");
           }
         });
-      });
+      });*/
+
+      $('#bookingForm').on('submit', function (e) {
+          e.preventDefault();
+
+          const $bookBtn = $('#bookBtn'); // Make sure your button has this ID
+
+          // Disable the button and show spinner
+          $bookBtn.prop('disabled', true);
+          $bookBtn.html(`
+                          <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Booking...
+                        `);
+
+          const formData = {
+            workstation_id: $('#workstation_id').val(),
+            booking_dates: $('#booking_dates').val().split(','),
+            start_time: $('#start_time').val(),
+            end_time: $('#end_time').val()
+          };
+
+          toastr.options = {
+            closeButton: false,
+            debug: false,
+            progressBar: true,
+            positionClass: 'toast-top-right',
+            timeOut: '3000',
+            extendedTimeOut: '1000'
+          };
+
+          const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+          const allValidDates = formData.booking_dates.every(date => dateRegex.test(date.trim()));
+
+          if (!formData.booking_dates.length || !allValidDates) {
+            toastr.error("Please enter dates in YYYY-MM-DD format, separated by commas.");
+            $bookBtn.prop('disabled', false).html('Book');
+            return;
+          }
+
+          $.ajax({
+            url: 'booking_workstation.php',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function (res) {
+              toastr.success(res.message);
+              if (res.status) {
+                setTimeout(() => {
+                  window.location.href = 'home.html';
+                }, 1500);
+              } else {
+                toastr.error(res.message);
+              }
+            },
+            error: function () {
+              toastr.error("Something went wrong while booking.");
+            },
+            complete: function () {
+              // Re-enable the button and restore original text
+              $bookBtn.prop('disabled', false).html('Book');
+            }
+          });
+        });
+
 
 
       }
