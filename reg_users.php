@@ -65,7 +65,7 @@ if ($stmt->execute()) {
 
         $mail->isHTML(true);
         $mail->Subject = 'Welcome to Workstation Booking App';
-        $mail->Body    = "Hi <strong>$fname</strong>,<br><br>Welcome to our platform. Your username is $email and password is $password.You can now <a href='{$approvalLink}' style='padding:10px 15px; background-color:#4CAF50; color:white; text-decoration:none; border-radius:5px;'>Login</a> and start booking workstations.<br><br>Thank you!<br><br><br>Regards, <br>Workstations Team.";
+        $mail->Body    = "Hi <strong>$fname</strong>,<br><br>Welcome to our platform. <br/> Your login credentials are as follows:<br/> <b>Username: </b> $email <br/> <b>Password: </b> $password.<b/> Click  <a href='{$approvalLink}'>here</a> to login and start booking workstations at your convenience.<br><br>Thank you!<br><br><br>Regards, <br>Workstations Team.";
 
         $mail->send();
         echo json_encode(['success' => true, 'message' => 'Registration successful. Confirmation email sent.']);
